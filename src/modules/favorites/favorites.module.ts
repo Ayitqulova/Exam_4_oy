@@ -1,9 +1,12 @@
 import { Module } from '@nestjs/common';
 import { FavoritesController } from './favorites.controller';
 import { FavoritesService } from './favorites.service';
+import { AuthModule } from '../auth/auth.module';
+import { PrismaService } from 'src/core/database/prisma.service';
 
 @Module({
-  controllers: [FavoritesController],
-  providers: [FavoritesService]
+    imports: [AuthModule],
+    controllers: [FavoritesController],
+    providers: [FavoritesService, PrismaService]
 })
 export class FavoritesModule {}

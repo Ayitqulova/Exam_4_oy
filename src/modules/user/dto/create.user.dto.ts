@@ -15,11 +15,16 @@ export class CreateUserDto {
   @ApiProperty({ example: "12345678" })
   @IsString()
   @MinLength(6)
-  password: string;
+  password_hash: string;
 
   @ApiPropertyOptional({ enum: Role })
   @IsOptional()
   @IsEnum(Role)
   role?: Role;
+
+
+  @ApiProperty()
+  @IsOptional()
+  avatar: any
 }
 

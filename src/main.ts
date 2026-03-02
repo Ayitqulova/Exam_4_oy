@@ -2,7 +2,7 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { ValidationPipe } from '@nestjs/common';
-import { join } from 'path'; // Buni unutmang, papka yo'li uchun kerak
+import { join } from 'path'; 
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -13,12 +13,10 @@ async function bootstrap() {
 
   app.setGlobalPrefix("/api/v1");
 
-  // --- STATIK RASMLAR UCHUN ---
-  // Agar app.useStaticAssets ishlamasa, mana bu universal usul:
-  (app as any).useStaticAssets(join(__dirname, '..', 'src/uploads'), {
-    prefix: '/uploads/',
-  });
-  // ----------------------------
+ (app as any).useStaticAssets(join(process.cwd(), 'src', 'uploads'), {
+    prefix: '/uploads'
+});
+  
 
   const config = new DocumentBuilder()
     .setTitle(" Kino web-sayt")

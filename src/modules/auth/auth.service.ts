@@ -26,23 +26,35 @@ export class AuthService {
   }
 
   const hashedPassword = await bcrypt.hash(payload.password_hash, 10);
+ const result = await this.prisma.$transaction(async (prisma) => {
 
-  const newUser = await this.prisma.user.create({
-    data: {
-      username: payload.username,
-      email: payload.email,
-      password_hash: hashedPassword,
-      role: Role.ADMIN,
-    }
+    const newUser = await prisma.user.create({
+      data: {
+        username: payload.username,
+        email: payload.email,
+        password_hash: hashedPassword,
+        role: Role.ADMIN,
+      }
+    });
+
+    await prisma.profiles.create({
+      data: {
+        user_id: newUser.id,
+        full_name: payload.username,
+        phone: "",
+        country: ""
+      }
+    });
+
+    return newUser;
   });
 
   return {
     success: true,
-    message: "Admin muvaffaqiyatli yaratildi ✅",
-    userId: newUser.id
+    message: "Admin  yaratildi ✅",
+    userId: result.id
   };
 }
-
 
 async userRegister(payload: RegisterDto, avatarUrl?: string) { 
   const existUser = await this.prisma.user.findFirst({
@@ -55,25 +67,41 @@ async userRegister(payload: RegisterDto, avatarUrl?: string) {
   });
 
   if (existUser) {
-    throw new ConflictException("Username yoki Email allaqachon mavjud");
+    throw new ConflictException("Username yoki Email already mavjud");
   }
 
   const hashedPassword = await bcrypt.hash(payload.password_hash, 10);
 
-  const newUser = await this.prisma.user.create({
-    data: {
-      username: payload.username,
-      email: payload.email,
-      password_hash: hashedPassword,
-      avatar_url: avatarUrl 
-    }
+  const result = await this.prisma.$transaction(async (prisma) => {
+
+    const newUser = await prisma.user.create({
+      data: {
+        username: payload.username,
+        email: payload.email,
+        password_hash: hashedPassword,
+        avatar_url: avatarUrl,
+        role: Role.USER   
+      }
+    });
+
+    await prisma.profiles.create({
+      data: {
+        user_id: newUser.id,
+        full_name: payload.username, 
+        phone: "",
+        country: ""
+      }
+    });
+
+    return newUser;
   });
 
   return {
     success: true,
-    message: "Muvaffaqiyatli ro'yxatdan o'tdingiz ✅😊",
-    userId: newUser.id
+    message: " Succesfully created ✅😊",
+    userId: result.id
   };
+
 }
 
 

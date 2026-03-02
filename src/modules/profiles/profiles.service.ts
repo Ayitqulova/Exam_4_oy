@@ -1,45 +1,54 @@
+// profile/profile.service.ts
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from 'src/core/database/prisma.service';
 import { UpdateProfileDto } from './dto/profiles.dto';
 
 @Injectable()
-export class ProfilesService {
-    constructor(private prisma: PrismaService) {}
+export class ProfileService {
+  constructor(private prisma: PrismaService) {}
 
-    async updateProfile(id: number, payload: UpdateProfileDto, filename?: string) {
-        // 1. Avval foydalanuvchi borligini tekshiramiz
-        const existUser = await this.prisma.user.findUnique({
-            where: { id: id },
-            include: { profile: true }
-        });
+  async getMyProfile(userId: number) {
+    const profile = await this.prisma.profiles.findFirst({
+      where: { user_id: userId },
+      include: {
+        user: {
+          select: {
+            username: true,
+            email: true,
+            avatar_url: true,
+          },
+        },
+      },
+    });
 
-        if (!existUser) {
-            throw new NotFoundException("Foydalanuvchi topilmadi");
-        }
-
-        // 2. User (avatar) va Profil ma'lumotlarini yangilaymiz
-        const updatedUser = await this.prisma.user.update({
-            where: { id: id },
-            data: {
-                avatar_url: filename ?? existUser.avatar_url,
-                profile: {
-                    update: {
-                        full_name: payload.full_name,
-                        phone: payload.phone,
-                        country: payload.country
-                    }
-                }
-            },
-            include: { profile: true }
-        });
-
-        const p = updatedUser.profile;
-
-        // 3. Siz so'ragan Response strukturasi
-        return {
-            success: true,
-            message: "Profil muvaffaqiyatli yangilandi",
-          
-        };
+    if (!profile) {
+      throw new NotFoundException("Profil topilmadi");
     }
+
+    return {
+      success: true,
+      data: profile,
+    };
+  }
+
+  async updateMyProfile(userId: number, payload: UpdateProfileDto) {
+    const existProfile = await this.prisma.profiles.findFirst({
+      where: { user_id: userId },
+    });
+
+    if (!existProfile) {
+      throw new NotFoundException("Profil topilmadi");
+    }
+
+    const updatedProfile = await this.prisma.profiles.update({
+      where: { id: existProfile.id },
+      data: payload,
+    });
+
+    return {
+      success: true,
+      message: "Profil yangilandi ✅",
+      data: updatedProfile,
+    };
+  }
 }

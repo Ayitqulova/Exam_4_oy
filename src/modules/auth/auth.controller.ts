@@ -4,8 +4,6 @@ import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 import { Role } from '@prisma/client';
 import { Roles } from 'src/common/decorators/role';
-import { AuthGuard } from 'src/common/guard/jwt.auth.guard'
-import { RoleGuard } from 'src/common/guard/role.auth.guard';
 import { ApiBearerAuth, ApiBody, ApiConsumes } from '@nestjs/swagger';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { diskStorage } from 'multer';

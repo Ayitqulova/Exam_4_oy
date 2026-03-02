@@ -51,7 +51,7 @@ export class UsersService {
     };
   }
 
-  async updateUser(id: number, payload: CreateUserDto) {
+  async updateUser(id: number, payload: CreateUserDto, avatarUrl?: string) {
     const existUser = await this.prisma.user.findUnique({
       where: { id }
     });
@@ -74,22 +74,23 @@ export class UsersService {
     
 
     const updatedUser = await this.prisma.user.update({
-      where: { id },
-      data: {
-        username:payload.username,
-        email:payload.email,
-        role:payload.role,
-        password_hash :payload.password
-      },
-      select: {
-        id: true,
-        username: true,
-        email: true,
-        role: true,
-        avatar_url: true,
-        updated_at: true
-      }
-    });
+    where: { id },
+    data: {
+      username: payload.username,
+      email: payload.email,
+      role: payload.role,
+      password_hash: payload.password_hash,
+      avatar_url: avatarUrl || existUser.avatar_url 
+    },
+    select: {
+      id: true,
+      username: true,
+      email: true,
+      role: true,
+      avatar_url: true,
+      updated_at: true
+    }
+  });
 
     return {
       success: true,

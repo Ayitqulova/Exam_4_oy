@@ -1,9 +1,12 @@
 import { Module } from '@nestjs/common';
-import { MoviesCategoriesController } from './movies_categories.controller';
-import { MoviesCategoriesService } from './movies_categories.service';
+import { MovieCategoriesController } from './movies_categories.controller';
+import { MovieCategoriesService } from './movies_categories.service';
+import { AuthModule } from '../auth/auth.module';
+import { PrismaService } from 'src/core/database/prisma.service';
 
 @Module({
-  controllers: [MoviesCategoriesController],
-  providers: [MoviesCategoriesService]
+    imports: [AuthModule],
+    controllers: [MovieCategoriesController],
+    providers: [MovieCategoriesService, PrismaService]
 })
 export class MoviesCategoriesModule {}
